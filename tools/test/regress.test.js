@@ -407,3 +407,15 @@ await scenario('直書き：他の注釈と重なっても、右へずらさず�
     key('Escape'); await nap();
   }
 });
+
+// 「テキスト」ボタンは最前面：選択中の印のハンドルや、重なった注釈の上にポインタがあっても出る
+await scenario('テキストボタン：選択のハンドルの上でも、ほかの注釈が重なっていても出る', async (bad) => {
+  await open(plain);
+  const a = await pickMark('strike', 4, 9); if (!a) return bad.push('右クリックのメニューが出ない');
+  const q = pg(0).viewport.convertToViewportRectangle((a.quads?.[0] || a.rect));
+  const hx = Math.min(q[0], q[2]), hy = Math.min(q[1], q[3]) + Math.abs(q[3] - q[1]) / 2; // 左端中央のハンドルの位置
+  const h = pg(0).svg.querySelector('[data-handle]');
+  if (h) { const r = h.getBoundingClientRect(), s = pg(0).svg.getBoundingClientRect(); const e = new PointerEvent('pointermove', { bubbles: true, pointerId: 1, buttons: 0, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }); h.dispatchEvent(e); await nap(40); if (!tbdBtn()) bad.push('ハンドルの上でボタンが出ない'); } else bad.push('選択のハンドルが見つからない');
+  const z = parseInt(getComputedStyle(document.querySelector('#tbdBtn') || document.body).zIndex) || 0;
+  if (document.querySelector('#tbdBtn') && z < 100) bad.push(`最前面でない（z-index ${z}）`);
+});

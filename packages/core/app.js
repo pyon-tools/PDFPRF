@@ -1535,10 +1535,12 @@ function setAltLatch(on) { S.altLatch = on; setHover(null); syncMode(); }
 function onHover(e, p) {
   if (S.drag || e.buttons) return;
   if (S.altDown !== e.altKey) setAltDown(e.altKey);
-  if ((S.editor && !S.editor.standby) || S.tool === 'pan' || S.space || e.target.closest('[data-handle]')) { setHover(null); showGap(p, null); p.svg.classList.remove('ontext'); hideTbd(); return; }
+  const idle = (S.editor && !S.editor.standby) || S.tool === 'pan' || S.space;
+  // 「テキスト」ボタンは、ほかの注釈や選択のハンドルが重なっていても出す（ホバー判定は印の位置だけで行う）
+  if (idle) hideTbd(); else tbdHover(p, localPt(e, p));
+  if (idle || e.target.closest('[data-handle]')) { setHover(null); showGap(p, null); p.svg.classList.remove('ontext'); return; }
   const draw = isDraw(e), altSel = isAltSel(S.tool);
   const pt = localPt(e, p);
-  tbdHover(p, pt);
   const a = draw ? null : hitAnnot(p, pt);
   const onText = (!draw || altSel) && !a && nearestChar(p, pt, 3) >= 0; // 文字の上では文字入力のカーソル
   setHover(a ? { page: p.i, id: a.id } : null);
