@@ -421,7 +421,7 @@ await scenario('テキストボタン：選択のハンドルの上でも、ほ�
 });
 
 // 未確定の指示箇所をドラッグで動かした直後・範囲を変えた直後は、ボタンを出さない（ポインタが一度離れるまで）
-await scenario('テキストボタン：未確定の印の移動・範囲変更の間と直後は出さない。一度離れれば出る', async (bad) => {
+await scenario('テキストボタン：未確定の印の移動・範囲変更の間は出さない。固定されたら出る', async (bad) => {
   await open(plain);
   const a = await pickMark('strike', 4, 9); if (!a) return bad.push('右クリックのメニューが出ない');
   const mid = () => { const q = pg(0).viewport.convertToViewportRectangle((a.quads?.[0] || a.rect)); return [(q[0] + q[2]) / 2, (q[1] + q[3]) / 2]; };
@@ -439,7 +439,7 @@ await scenario('テキストボタン：未確定の印の移動・範囲変更�
   window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1, buttons: 0, ...rpt(0, to) })); await nap(20);
   if (!a.tbd) bad.push('移動で未確定が外れる');
   const m1 = mid();
-  await hoverAt(0, m1); if (tbdBtn()) bad.push('移動の直後（ポインタが印の上のまま）でボタンが出る');
+  if (!tbdBtn()) bad.push('移動を終えて固定されたのに、ボタンが出ない');
   await hoverAt(0, far); await nap(300); await hoverAt(0, m1); if (!tbdBtn()) bad.push('一度離れたあとも出ない');
   // 範囲変更（ハンドル）：同じく出さない
   await hoverAt(0, far); await nap(300);
@@ -450,5 +450,5 @@ await scenario('テキストボタン：未確定の印の移動・範囲変更�
   window.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 1, buttons: 1, ...rpt(0, [hp[0] - 12, hp[1]]) })); await nap(20);
   if (tbdBtn()) bad.push('範囲変更の最中にボタンが出る');
   window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1, buttons: 0, ...rpt(0, [hp[0] - 12, hp[1]]) })); await nap(20);
-  await hoverAt(0, mid()); if (tbdBtn()) bad.push('範囲変更の直後にボタンが出る');
+  if (!tbdBtn()) bad.push('範囲変更を終えて固定されたのに、ボタンが出ない');
 });
