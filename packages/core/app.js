@@ -1398,10 +1398,12 @@ function tbdAt(p, pt) {
   }
   return null;
 }
+let tbdMute = null;
 function tbdHover(p, pt) {
   if (isPhone()) return;
   const a = tbdAt(p, pt);
-  if (!a) return tbdLater();
+  if (!a) { tbdMute = null; return tbdLater(); }
+  if (tbdMute === a.id) return; // 動かした・範囲を変えた直後は、一度離れるまで出さない
   clearTimeout(tbdTimer);
   if (tbdEl?.dataset.id === a.id && !tbdEl.hidden) return;
   showTbd(a, p);
@@ -1796,6 +1798,7 @@ function onUp() {
   if (!d) return;
   S.drag = null;
   const a = d.a, p = d.p;
+  if (a?.tbd) { tbdMute = a.id; hideTbd(); }
   if (d.mode === 'textsel') {
     const sel = S.textSel;
     if (d.alt) { S.textSel = null; return d.moved ? altDelete(p, sel) : altInsert(p, d.start); }

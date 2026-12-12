@@ -419,3 +419,36 @@ await scenario('テキストボタン：選択のハンドルの上でも、ほ�
   const z = parseInt(getComputedStyle(document.querySelector('#tbdBtn') || document.body).zIndex) || 0;
   if (document.querySelector('#tbdBtn') && z < 100) bad.push(`最前面でない（z-index ${z}）`);
 });
+
+// 未確定の指示箇所をドラッグで動かした直後・範囲を変えた直後は、ボタンを出さない（ポインタが一度離れるまで）
+await scenario('テキストボタン：未確定の印の移動・範囲変更の間と直後は出さない。一度離れれば出る', async (bad) => {
+  await open(plain);
+  const a = await pickMark('strike', 4, 9); if (!a) return bad.push('右クリックのメニューが出ない');
+  const mid = () => { const q = pg(0).viewport.convertToViewportRectangle((a.quads?.[0] || a.rect)); return [(q[0] + q[2]) / 2, (q[1] + q[3]) / 2]; };
+  const far = [10, 10];
+  // 移動：ドラッグの最中にボタンが出ない／終えた直後、同じ所に居てもまた出ない
+  const m0 = mid();
+  await hoverAt(0, m0); if (!tbdBtn()) bad.push('動かす前にホバーで出ない');
+  const downEv = (type, pt, b) => pg(0).svg.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, buttons: b, ...rpt(0, pt) }));
+  downEv('pointerdown', m0, 1); await nap(20);
+  if (tbdBtn()) bad.push('押した時点でボタンが残る');
+  const to = [m0[0] + 40, m0[1] + 60];
+  window.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 1, buttons: 1, ...rpt(0, [m0[0] + 20, m0[1] + 30]) }));
+  window.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 1, buttons: 1, ...rpt(0, to) })); await nap(20);
+  if (tbdBtn()) bad.push('移動の最中にボタンが出る');
+  window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1, buttons: 0, ...rpt(0, to) })); await nap(20);
+  if (!a.tbd) bad.push('移動で未確定が外れる');
+  const m1 = mid();
+  await hoverAt(0, m1); if (tbdBtn()) bad.push('移動の直後（ポインタが印の上のまま）でボタンが出る');
+  await hoverAt(0, far); await nap(300); await hoverAt(0, m1); if (!tbdBtn()) bad.push('一度離れたあとも出ない');
+  // 範囲変更（ハンドル）：同じく出さない
+  await hoverAt(0, far); await nap(300);
+  const h = pg(0).svg.querySelector('[data-handle]');
+  if (!h) return bad.push('選択のハンドルが見つからない');
+  const hr = h.getBoundingClientRect(), hp = [hr.left + hr.width / 2 - pg(0).svg.getBoundingClientRect().left, hr.top + hr.height / 2 - pg(0).svg.getBoundingClientRect().top];
+  downEv('pointerdown', hp, 1); await nap(20);
+  window.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 1, buttons: 1, ...rpt(0, [hp[0] - 12, hp[1]]) })); await nap(20);
+  if (tbdBtn()) bad.push('範囲変更の最中にボタンが出る');
+  window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1, buttons: 0, ...rpt(0, [hp[0] - 12, hp[1]]) })); await nap(20);
+  await hoverAt(0, mid()); if (tbdBtn()) bad.push('範囲変更の直後にボタンが出る');
+});
