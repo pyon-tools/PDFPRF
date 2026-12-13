@@ -50,3 +50,4 @@ body.pcLayout #exportPop { left: auto; bottom: auto; top: 42px; right: 8px; }
 @media (max-width: 1250px) { body.pcLayout #topbar :is(#btnOpen, #btnUndo, #btnRedo) .tl { display: none; } }
 body.pcLayout #modeBar { top: 90px; } /* 浮かぶツールバーの下に出す */
 @media (max-width: 1100px) { body.pcLayout #topbar :is(#btnZoom100, #docPages) { display: none; } }
+body.pcLayout #thumbs { gap: 14px; } /* ページ一覧のページ間 */

@@ -2675,7 +2675,7 @@ function buildThumbs() {
     b.innerHTML = '<span class="im"></span><span class="no"></span>';
     b.lastChild.textContent = i + 1;
     const im = b.firstChild;
-    const sc = Math.min(THUMB_BW / vp.width, THUMB_BH / vp.height), w = Math.round(vp.width * sc);
+    const sc = Math.min((platform.thumbWidth || THUMB_BW) / vp.width, THUMB_BH / vp.height), w = Math.round(vp.width * sc);
     im.style.width = w + 'px'; im.style.height = Math.round(vp.height * sc) + 'px';
     c_w[i] = w;
     b.onclick = () => { setCurPage(i); p.el.scrollIntoView({ block: 'start' }); };
@@ -3237,7 +3237,7 @@ const api = {
   S, $, TOOL_NAME, localPt, onDown, onUp, hitAnnot, clickSelect, setZoom, restore, drawAll, renderProps, setTool, setAltLatch, syncMode,
   proofTool, isSelTool, markSelection, markType, altDelete, copySelection, setHitTol: (n) => { HIT_TOL = n; },
 };
-// 起動する。platform：端末別の処理（setup・showGroup・reorder・toolTap・syncMode・beforeAltToggle・onOpened・init）
+// 起動する。platform：端末別の処理（setup・showGroup・reorder・toolTap・syncMode・beforeAltToggle・onOpened・init・thumbWidth）
 export function startApp(p = {}) {
   platform = { ...platform, ...p };
   platform.setup?.(api); // 端末別の処理が共通コアの部品を受け取る（init より前に、syncMode などから呼ばれることがあるため）

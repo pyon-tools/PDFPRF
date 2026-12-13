@@ -1,7 +1,7 @@
 // PC 版の端末固有の処理。共通コア（packages/core/app.js）の既定がPCの動きなので、画面の組み替えだけをここで行う。
 // 画面：上のバー＝開く・戻す・やり直し・表示倍率・書き出し／原稿の上の中央に浮かぶツールバー／
 //       左＝ページ一覧（畳める）／右＝上に「オブジェクト」「書式」のタブ、下にレイヤー一覧
-// 使えるフック：setup・showGroup・reorder・toolAxis・toolTap・syncMode・beforeAltToggle・onOpened・init（packages/core/app.js の startApp を参照）
+// 使えるフック：setup・showGroup・reorder・toolAxis・toolTap・syncMode・beforeAltToggle・onOpened・init・thumbWidth（packages/core/app.js の startApp を参照）
 const $ = (s) => document.querySelector(s);
 
 function layout() {
@@ -43,5 +43,6 @@ export default {
   showGroup: () => true,
   reorder: true,
   toolAxis: 'x',
+  thumbWidth: 144, // ページ一覧の左右に16pxずつの余白を取る（共通の既定は176）
   setup() { layout(); },
 };
