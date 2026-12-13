@@ -1,6 +1,7 @@
 // PC 版の端末固有の処理。共通コア（packages/core/app.js）の既定がPCの動きなので、画面の組み替えだけをここで行う。
-// 画面：左＝ページ一覧（畳める）／右＝上に「オブジェクト」「書式」のタブ、下にレイヤー一覧
-// 使えるフック：setup・showGroup・reorder・toolTap・syncMode・beforeAltToggle・onOpened・init（packages/core/app.js の startApp を参照）
+// 画面：上のバー＝開く・戻す・やり直し・表示倍率・書き出し／原稿の上の中央に浮かぶツールバー／
+//       左＝ページ一覧（畳める）／右＝上に「オブジェクト」「書式」のタブ、下にレイヤー一覧
+// 使えるフック：setup・showGroup・reorder・toolAxis・toolTap・syncMode・beforeAltToggle・onOpened・init（packages/core/app.js の startApp を参照）
 const $ = (s) => document.querySelector(s);
 
 function layout() {
@@ -29,9 +30,18 @@ function layout() {
   left.append(pages);
   $('#pageBody').append(thumbs, hint);
   $('#pageFold').onclick = () => { const c = left.classList.toggle('closed'); $('#pageFold').textContent = c ? '›' : '‹'; };
+  // 左端の縦ツールバーは使わない：ツールは原稿の上に浮かべ、ファイルと戻す／やり直しは上のバーへ
+  const bar = $('#topbar');
+  bar.prepend($('#btnOpen'));
+  bar.querySelector('.sp').after($('#btnUndo'), $('#btnRedo'), Object.assign(document.createElement('span'), { className: 'div' }));
+  bar.append(Object.assign(document.createElement('span'), { className: 'div' }), $('#btnExport'));
+  $('#center').append($('#toolbox'), $('#exportPop'));
   document.body.classList.add('pcLayout');
 }
 
 export default {
+  showGroup: () => true,
+  reorder: true,
+  toolAxis: 'x',
   setup() { layout(); },
 };

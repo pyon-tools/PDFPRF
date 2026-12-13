@@ -26,3 +26,27 @@ body.pcLayout #right #rtabLayer[hidden] { display: block; }
 #fmtPane .lbl, #fmtPane .psum .lbl { display: none; }
 #fmtPane #secStyle { border-top: 0; padding-top: 0; }
 #pageBody .hint { display: none; }
+
+/* ツールバー：原稿の上の中央に浮かべる */
+body.pcLayout #toolbox { position: absolute; top: 42px; left: 50%; transform: translateX(-50%); z-index: 25; width: auto; flex-direction: row; gap: 0; padding: 4px; background: rgba(255,255,255,.96); border: 1px solid #d0d7de; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,.25); }
+body.pcLayout #toolGroups { flex-direction: row; }
+body.pcLayout #toolbox .tb-sep { display: none; }
+body.pcLayout #toolGroups button.tb { width: auto; height: 34px; flex-direction: row; gap: 5px; padding: 0 12px; border-radius: 8px; color: #1d232b; }
+body.pcLayout #toolGroups button.tb:hover:not(:disabled) { background: #eef1f5; }
+body.pcLayout #toolGroups button.tb.on { background: #e3ecfb; color: #1d5fd1; }
+body.pcLayout #toolGroups button.tb.dragging { background: #d5dbe3; }
+body.pcLayout #toolGroups .tl { font-size: 12px; opacity: 1; }
+body.pcLayout #pages { padding-top: 60px; }
+/* 上のバー：開く・戻す・やり直し・書き出し */
+body.pcLayout #topbar { height: 38px; }
+body.pcLayout #topbar button.tb { width: auto; height: 28px; flex-direction: row; gap: 4px; padding: 0 8px; border: 1px solid #c9ced6; border-radius: 6px; background: #fff; color: #1d232b; }
+body.pcLayout #topbar button.tb:hover:not(:disabled) { background: #f0f4fa; }
+body.pcLayout #topbar button.tb svg { width: 16px; height: 16px; }
+body.pcLayout #topbar button.tb .tl { font-size: 12px; opacity: 1; }
+body.pcLayout #topbar #btnExport { background: #1d5fd1; border-color: #1d5fd1; color: #fff; }
+body.pcLayout #topbar #btnExport:hover:not(:disabled) { background: #174eb0; }
+body.pcLayout #exportPop { left: auto; bottom: auto; top: 42px; right: 8px; }
+/* 画面が狭いときは、戻す・やり直し・開くの文字を省く（説明は title に残る） */
+@media (max-width: 1250px) { body.pcLayout #topbar :is(#btnOpen, #btnUndo, #btnRedo) .tl { display: none; } }
+body.pcLayout #modeBar { top: 90px; } /* 浮かぶツールバーの下に出す */
+@media (max-width: 1100px) { body.pcLayout #topbar :is(#btnZoom100, #docPages) { display: none; } }

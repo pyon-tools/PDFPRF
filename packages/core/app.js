@@ -2763,7 +2763,7 @@ function setTool(t) {
   refreshAll();
 }
 
-// ---------------------------------------------------------------- 縦型ツールバー
+// ---------------------------------------------------------------- ツールバー
 // 選択系のツール（選択・部分選択）
 const isSelTool = (t) => t === 'select' || t === 'direct';
 function orderedGroups() {
@@ -2781,20 +2781,22 @@ function renderToolbar() {
     b.innerHTML = icon(g.icon) + `<span class="tl">${g.short}</span>`;
     b.title = `${g.name}　ドラッグで並べ替え`;
     b.setAttribute('aria-label', g.name);
-    // クリック：ツールを選ぶ。上下にドラッグ：並べ替え
+    // クリック：ツールを選ぶ。ドラッグ：並べ替え
     b.onpointerdown = (e) => {
       if (e.button !== 0) return;
-      const y0 = e.clientY;
+      const across = platform.toolAxis === 'x'; // ツールが横並びなら左右のドラッグで並べ替える
+      const pos = (ev) => (across ? ev.clientX : ev.clientY);
+      const p0 = pos(e);
       let dragging = false;
       const mv = (ev) => {
         if (!dragging) {
-          if (!platform.reorder || Math.abs(ev.clientY - y0) < 6) return;
+          if (!platform.reorder || Math.abs(pos(ev) - p0) < 6) return;
           dragging = true;
           b.classList.add('dragging');
         }
         // 指している位置のボタンの前後へ、その場で移動して見せる
         const others = [...box.children].filter((x) => x !== b);
-        const next = others.find((x) => { const r = x.getBoundingClientRect(); return ev.clientY < r.top + r.height / 2; });
+        const next = others.find((x) => { const r = x.getBoundingClientRect(); return pos(ev) < (across ? r.left + r.width / 2 : r.top + r.height / 2); });
         if (next) { if (b.nextSibling !== next) box.insertBefore(b, next); } else if (box.lastChild !== b) box.append(b);
       };
       const up = () => {
